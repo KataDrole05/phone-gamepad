@@ -293,6 +293,7 @@ class _ControllerScreenState extends State<ControllerScreen> {
   }
 }
 
+
 class _StatusPill extends StatelessWidget {
   const _StatusPill({required this.onSettings});
   final VoidCallback onSettings;
@@ -304,10 +305,14 @@ class _StatusPill extends StatelessWidget {
       builder: (context, s, _) {
         final color = s.connected
             ? Colors.greenAccent
-            : (s.connectionState == 'connecting' ? Colors.amberAccent : Colors.redAccent);
+            : (s.connectionState == 'connecting'
+                ? Colors.amberAccent
+                : Colors.redAccent);
+
         final text = s.connected
             ? (s.hostName ?? 'Connected')
             : (s.registered ? 'Waiting for host' : 'Not registered');
+
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -320,9 +325,46 @@ class _StatusPill extends StatelessWidget {
             const SizedBox(width: 6),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 140),
-              child: Text(text,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              child: Text(
+                text,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Bluetooth diagnostics',
+              icon: const Icon(Icons.info_outline, color: Colors.cyanAccent),
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Bluetooth diagnostics'),
+                    content: SingleChildScrollView(
+                      child: SelectableText(
+                        'Supported: ${s.supported}\n'
+                        'Bluetooth enabled: ${s.enabled}\n'
+                        'Permissions: ${s.permissionsGranted}\n'
+                        'HID proxy ready: ${s.proxyReady}\n'
+                        'Registered: ${s.registered}\n'
+                        'Mode: ${s.mode}\n'
+                        'Connection: ${s.connectionState}\n'
+                        'Adapter name: ${s.adapterName ?? "Unknown"}\n'
+                        'Host: ${s.hostName ?? "None"}\n'
+                        'Error: ${s.error ?? "None"}',
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
             IconButton(
               tooltip: 'Controller settings',
@@ -335,3 +377,4 @@ class _StatusPill extends StatelessWidget {
     );
   }
 }
+
